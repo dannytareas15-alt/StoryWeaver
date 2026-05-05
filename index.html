@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryWeaver - Generador de Historias</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --secondary: #ec4899;
+            --dark: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-shapes {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .shape-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -150px;
+            left: -150px;
+            border-radius: 50%;
+        }
+
+        .shape-2 {
+            width: 600px;
+            height: 600px;
+            background: var(--secondary);
+            bottom: -200px;
+            right: -150px;
+            border-radius: 50%;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: 30%;
+            left: 40%;
+            border-radius: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 30px) scale(1.1); }
+            100% { transform: translate(-20px, 60px) scale(0.9); }
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 850px;
+            padding: 3rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            transform: translateY(0);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-left: 0.5rem;
+        }
+
+        .custom-select {
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: inherit;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        select:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.7);
+            transform: translateY(-2px);
+        }
+
+        select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        select option {
+            background: #0f172a;
+            color: white;
+            padding: 1rem;
+        }
+
+        .custom-select::after {
+            content: '▼';
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            font-size: 0.8rem;
+            transition: color 0.3s ease;
+        }
+
+        select:focus + .custom-select::after,
+        select:hover + .custom-select::after {
+            color: var(--primary-light);
+        }
+
+        /* Button */
+        button {
+            padding: 1.2rem 2rem;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.6s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        button:disabled {
+            background: linear-gradient(135deg, #4c1d95, #831843);
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Story Display */
+        .story-display {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2.5rem;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .story-text {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #f8fafc;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+        }
+
+        .story-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .story-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fbcfe8, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .story-paragraph {
+            margin-bottom: 1.2rem;
+            text-align: left;
+            color: #e2e8f0;
+            font-weight: 300;
+        }
+
+        .story-paragraph:last-child {
+            margin-bottom: 0;
+        }
+
+        .placeholder-text {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 300;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0.8;
+        }
+        
+        .placeholder-text svg {
+            width: 48px;
+            height: 48px;
+            opacity: 0.5;
+            color: var(--primary-light);
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.05);
+            border-left-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+                border-radius: 20px;
+                width: 95%;
+            }
+            .header h1 {
+                font-size: 2.8rem;
+            }
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            .story-display {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>StoryWeaver</h1>
+            <p>Forja tu propia leyenda en segundos</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="character">Protagonista</label>
+                <div class="custom-select">
+                    <select id="character">
+                        <option value="un caballero oxidado">Un Caballero Oxidado</option>
+                        <option value="una hacker renegada">Una Hacker Renegada</option>
+                        <option value="un gato cuántico">Un Gato Cuántico</option>
+                        <option value="un mago sin talento">Un Mago Sin Talento</option>
+                        <option value="un detective cibernético">Un Detective Cibernético</option>
+                        <option value="una astrónoma exiliada">Una Astrónoma Exiliada</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="location">Escenario</label>
+                <div class="custom-select">
+                    <select id="location">
+                        <option value="un castillo flotante">Un Castillo Flotante</option>
+                        <option value="una metrópolis de neón">Una Metrópolis de Neón</option>
+                        <option value="un bosque bioluminiscente">Un Bosque Bioluminiscente</option>
+                        <option value="una nave espacial abandonada">Una Nave Espacial Abandonada</option>
+                        <option value="una biblioteca infinita">Una Biblioteca Infinita</option>
+                        <option value="una ciudad sumergida">Una Ciudad Sumergida</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="conflict">Conflicto</label>
+                <div class="custom-select">
+                    <select id="conflict">
+                        <option value="busca un artefacto perdido">Busca un artefacto perdido</option>
+                        <option value="debe escapar de un asesino del tiempo">Debe escapar de un asesino del tiempo</option>
+                        <option value="intenta descifrar un enigma cósmico">Intenta descifrar un enigma cósmico</option>
+                        <option value="se enfrenta a una IA rebelde">Se enfrenta a una IA rebelde</option>
+                        <option value="busca curar una maldición antigua">Busca curar una maldición antigua</option>
+                        <option value="intenta detener el colapso del sol">Intenta detener el colapso del sol</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button id="generate-btn">Generar Historia</button>
+
+        <div class="story-display">
+            <div class="placeholder-text" id="placeholder">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                Tu historia espera ser descubierta...
+            </div>
+            <div class="loader" id="loader"></div>
+            <div class="story-text" id="story-output">
+                <!-- Story will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const templates = [
+            "El viento soplaba de forma inusual sobre {lugar}, cuando {personaje} se dio cuenta de que su destino era ineludible. Mientras {conflicto}, cada paso parecía resonar con el peso de mil decisiones previas. 'No hay marcha atrás', susurró en el vacío. Con una mezcla de temor y determinación, avanzó hacia lo desconocido, sabiendo que el mañana dependía únicamente de sus acciones esta misma noche.",
+            
+            "En el corazón de {lugar}, donde las sombras bailan de manera antinatural y el silencio es abrumador, {personaje} se preparaba para lo inevitable. Su mayor desafío no era el entorno hostil, sino que {conflicto}. Los recuerdos de tiempos mejores parpadeaban en su mente como brasas moribundas. De repente, un destello rompió la quietud. Era el momento. Con los nervios de acero, dio un paso adelante para enfrentar su destino.",
+            
+            "Nadie en su sano juicio se adentraría jamás en {lugar}. Pero {personaje} no era una persona cualquiera, y las circunstancias críticas lo exigían. El objetivo era más que claro: {conflicto}. Cada respiración era un esfuerzo monumental, cada mirada un análisis táctico del intrincado entorno. Cuando finalmente llegó al núcleo de la anomalía, una sonrisa desafiante se dibujó en su rostro. La verdadera aventura apenas acababa de comenzar.",
+            
+            "Las antiguas leyendas hablaban de {lugar} con reverencia y profundo terror. Ahora, pisando aquel suelo mítico, {personaje} sentía el peso de ambas emociones. La carga de la misión recaía enteramente sobre sus hombros, puesto que {conflicto}. En medio del caos inminente, un ínfimo rayo de esperanza iluminó el camino. Las probabilidades estaban abrumadoramente en su contra, pero rendirse nunca figuró en sus planes. El eco de su inquebrantable determinación resonó a través de los siglos.",
+            
+            "Todo comenzó como un simple susurro, un mero rumor sobre {lugar}. Para {personaje}, ese rumor se había convertido rápidamente en una obsesión incontrolable. Ahora, atrapado en el mismísimo centro de la vorágine, la realidad superaba con creces cualquier ficción, especialmente al notar que {conflicto}. El tiempo parecía fluir más lento mientras evaluaba sus limitadas opciones. La respuesta final brotó desde lo más profundo de su ser y, con un arrojo envidiable, decidió forjar su propia leyenda."
+        ];
+
+        const generateBtn = document.getElementById('generate-btn');
+        const characterSelect = document.getElementById('character');
+        const locationSelect = document.getElementById('location');
+        const conflictSelect = document.getElementById('conflict');
+        const storyOutput = document.getElementById('story-output');
+        const placeholder = document.getElementById('placeholder');
+        const loader = document.getElementById('loader');
+
+        function capitalizeWords(str) {
+            return str.replace(/\b\w/g, l => l.toUpperCase());
+        }
+        
+        function formatTitle(locationStr) {
+            // Elimina artículos iniciales para el título
+            let cleanLoc = locationStr.replace(/^(un|una) /i, '');
+            return capitalizeWords(cleanLoc);
+        }
+
+        function generateStory() {
+            // UI State updates
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Escribiendo el destino...';
+            placeholder.style.display = 'none';
+            storyOutput.classList.remove('visible');
+            storyOutput.innerHTML = ''; // Clear previous
+            loader.style.display = 'block';
+
+            // Values
+            const char = characterSelect.value;
+            const loc = locationSelect.value;
+            const conf = conflictSelect.value;
+
+            // Simulate generation delay for premium feel
+            setTimeout(() => {
+                const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
+                
+                const story = randomTemplate
+                    .replace(/{personaje}/g, char)
+                    .replace(/{lugar}/g, loc)
+                    .replace(/{conflicto}/g, conf);
+
+                const titleLocation = formatTitle(loc);
+                const titleTitles = ["El Enigma de", "Sombras en", "La Leyenda de", "Ecos de", "Crónicas de"];
+                const randomTitlePrefix = titleTitles[Math.floor(Math.random() * titleTitles.length)];
+                
+                const finalTitle = `${randomTitlePrefix} ${titleLocation}`;
+
+                const html = `
+                    <div class="story-title">${finalTitle}</div>
+                    <div class="story-paragraph">${story}</div>
+                `;
+
+                loader.style.display = 'none';
+                storyOutput.innerHTML = html;
+                
+                // Trigger reflow for animation
+                void storyOutput.offsetWidth;
+                storyOutput.classList.add('visible');
+
+                // Reset Button
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generar Nueva Historia';
+            }, 1500); // 1.5 seconds loading simulation
+        }
+
+        generateBtn.addEventListener('click', generateStory);
+    </script>
+</body>
+</html>
